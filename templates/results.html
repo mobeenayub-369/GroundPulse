@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GroundPulse — Analysis Results</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style media="print">
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  nav { display: none !important; }
+  body { background: #07080F !important; color: #EEF0F8 !important; }
+  body::before { display: none; }
+  .container { padding-top: 2rem !important; }
+  @page {
+    margin: 1.5cm;
+  }
+</style>
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #07080F;
+  --bg2: #0D0F1A;
+  --bg3: #131628;
+  --accent: #00E5A0;
+  --accent2: #FFB347;
+  --text: #EEF0F8;
+  --muted: #7A8099;
+  --border: rgba(255,255,255,0.07);
+  --card: rgba(255,255,255,0.04);
+}
+
+.score-high { color: #00E5A0; }
+.score-mid  { color: #FFB347; }
+.score-low  { color: #ff6b6b; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.2rem 2.5rem;
+  background: rgba(7,8,15,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.4rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.logo span { color: var(--accent); }
+
+.nav-back {
+  position: relative;
+  color: var(--text);
+  padding: 0.5rem 1.4rem;
+  border-radius: 6px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  border: 1px solid rgba(0,229,160,0.35);
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.3s;
+}
+
+@keyframes slideRight { from { left: -60%; } to { left: 110%; } }
+@keyframes slideLeft  { from { right: -60%; } to { right: 110%; } }
+
+.nav-back::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -60%;
+  width: 60%; height: 2px;
+  background: linear-gradient(90deg, transparent, #00E5A0, transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.nav-back::after {
+  content: '';
+  position: absolute;
+  bottom: 0; right: -60%;
+  width: 60%; height: 2px;
+  background: linear-gradient(90deg, transparent, #00E5A0, transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.nav-back:hover::before { opacity:1; animation: slideRight 1.8s linear infinite; }
+.nav-back:hover::after  { opacity:1; animation: slideLeft  1.8s linear infinite; }
+
+/* Save Report Button */
+.save-btn {
+  position: relative;
+  background: transparent;
+  color: var(--text);
+  padding: 0.5rem 1.4rem;
+  border-radius: 6px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: 1px solid rgba(255,179,71,0.35);
+  cursor: pointer;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.3s;
+}
+.save-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -60%;
+  width: 60%; height: 2px;
+  background: linear-gradient(90deg, transparent, #FFB347, transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.save-btn::after {
+  content: '';
+  position: absolute;
+  bottom: 0; right: -60%;
+  width: 60%; height: 2px;
+  background: linear-gradient(90deg, transparent, #FFB347, transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.save-btn:hover::before { opacity:1; animation: slideRight 1.8s linear infinite; }
+.save-btn:hover::after  { opacity:1; animation: slideLeft  1.8s linear infinite; }
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 8rem 2rem 4rem;
+  position: relative;
+  z-index: 1;
+}
+
+.page-header { margin-bottom: 2.5rem; }
+
+.page-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.page-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.page-meta { font-size: 0.88rem; color: var(--muted); }
+
+/* Score Card */
+.score-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.score-card::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+
+.score-circle {
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--accent) calc(var(--score) * 1%),
+    var(--bg3) calc(var(--score) * 1%)
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+}
+.score-circle::before {
+  content: '';
+  position: absolute;
+  width: 76px; height: 76px;
+  border-radius: 50%;
+  background: var(--bg2);
+}
+
+.score-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 800;
+  position: relative;
+  z-index: 1;
+}
+
+.score-info h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.score-info p { color: var(--muted); font-size: 0.92rem; }
+
+.trend-badge {
+  margin-left: auto;
+  padding: 0.3rem 0.9rem;
+  border-radius: 100px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.trend-growing  { background: rgba(0,229,160,0.1);  color: var(--accent);  border: 1px solid rgba(0,229,160,0.2);  }
+.trend-stable   { background: rgba(255,179,71,0.1);  color: var(--accent2); border: 1px solid rgba(255,179,71,0.2); }
+.trend-declining{ background: rgba(255,80,80,0.1);   color: #ff6b6b;        border: 1px solid rgba(255,80,80,0.2);  }
+
+/* Section */
+.section {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.8rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.section::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent2), transparent);
+}
+
+.section-head {
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Competitors */
+.competitor {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.2rem;
+  margin-bottom: 1rem;
+  background: var(--bg3);
+}
+.competitor:last-child { margin-bottom: 0; }
+
+.competitor-name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-bottom: 0.3rem;
+}
+.competitor-url {
+  font-size: 0.8rem;
+  color: var(--accent);
+  text-decoration: none;
+  display: inline-block;
+  margin-bottom: 0.8rem;
+}
+.competitor-url:hover { text-decoration: underline; }
+
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 0.5rem; }
+.tag { padding: 0.2rem 0.7rem; border-radius: 100px; font-size: 0.75rem; font-weight: 500; }
+.tag-feature  { background: rgba(0,229,160,0.08);  color: var(--accent);  border: 1px solid rgba(0,229,160,0.15); }
+.tag-weakness { background: rgba(255,80,80,0.08);   color: #ff6b6b;        border: 1px solid rgba(255,80,80,0.15); }
+.tag-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+
+/* Lists */
+.gap-list, .rec-list { list-style: none; }
+.gap-list li, .rec-list li {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.92rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--muted);
+}
+.gap-list li:last-child, .rec-list li:last-child { border-bottom: none; }
+.gap-list li::before { content: '◆'; color: var(--accent2); font-size: 0.6rem; margin-top: 5px; flex-shrink: 0; }
+.rec-list li::before { content: '→'; color: var(--accent); flex-shrink: 0; }
+
+/* Feedback Popup */
+.feedback-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(7,8,15,0.92);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+}
+.feedback-overlay.show { display: flex; }
+
+.feedback-box {
+  background: #0D0F1A;
+  border: 1px solid rgba(0,229,160,0.2);
+  border-radius: 16px;
+  padding: 2.5rem;
+  max-width: 480px;
+  width: 90%;
+  text-align: center;
+  position: relative;
+}
+.feedback-box::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #00E5A0, transparent);
+}
+
+.feedback-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: #EEF0F8;
+}
+.feedback-sub { font-size: 0.88rem; color: #7A8099; margin-bottom: 1.8rem; }
+
+.star-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+.star {
+  font-size: 2rem;
+  cursor: pointer;
+  color: #2A2E42;
+  transition: color 0.2s, transform 0.15s;
+}
+.star:hover, .star.active { color: #FFB347; transform: scale(1.2); }
+
+.feedback-textarea {
+  width: 100%;
+  background: #131628;
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 8px;
+  color: #EEF0F8;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  padding: 0.75rem 1rem;
+  resize: none;
+  height: 80px;
+  outline: none;
+  margin-bottom: 1.2rem;
+}
+.feedback-textarea:focus { border-color: rgba(0,229,160,0.4); }
+
+.feedback-actions { display: flex; gap: 0.8rem; justify-content: center; }
+
+.btn-submit-fb {
+  background: #00E5A0;
+  color: #07080F;
+  border: none;
+  padding: 0.6rem 1.6rem;
+  border-radius: 6px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.btn-skip-fb {
+  background: transparent;
+  color: #7A8099;
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 0.6rem 1.6rem;
+  border-radius: 6px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="logo">Ground<span>Pulse</span></a>
+  <a href="/" class="nav-back">← Analyze Another</a>
+  <button class="save-btn" onclick="window.print()">🖨 Save Report</button>
+</nav>
+
+<div class="container">
+
+  <div class="page-header">
+    <div class="page-label">Analysis Complete</div>
+    <h1 class="page-title">{{ title }}</h1>
+    <p class="page-meta">{{ location }} &nbsp;·&nbsp; {{ audience }}</p>
+  </div>
+
+  <!-- Score -->
+  <div class="score-card">
+    <div class="score-circle" style="--score: {{ analysis.validation_score }}">
+      <span class="score-num {% if analysis.validation_score >= 70 %}score-high{% elif analysis.validation_score >= 40 %}score-mid{% else %}score-low{% endif %}">
+        {{ analysis.validation_score }}
+      </span>
+    </div>
+    <div class="score-info">
+      <h3>Validation Score</h3>
+      <p>{{ analysis.score_reason }}</p>
+    </div>
+    <span class="trend-badge trend-{{ analysis.trend }}">{{ analysis.trend }}</span>
+  </div>
+
+  <!-- Competitors -->
+  <div class="section">
+    <div class="section-head">🔍 Competitors</div>
+    {% for competitor in analysis.competitors %}
+    <div class="competitor">
+      <div class="competitor-name">{{ competitor.name }}</div>
+      <a href="{{ competitor.url }}" class="competitor-url" target="_blank">{{ competitor.url }}</a>
+      <div class="tag-label">Features</div>
+      <div class="tag-row">
+        {% for feature in competitor.features %}
+        <span class="tag tag-feature">{{ feature }}</span>
+        {% endfor %}
+      </div>
+      <div class="tag-label">Weaknesses</div>
+      <div class="tag-row">
+        {% for weakness in competitor.weaknesses %}
+        <span class="tag tag-weakness">{{ weakness }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Market Gaps -->
+  <div class="section">
+    <div class="section-head">⚡ Market Gaps</div>
+    <ul class="gap-list">
+      {% for gap in analysis.market_gaps %}
+      <li>{{ gap }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <!-- Recommendations -->
+  <div class="section">
+    <div class="section-head">💡 Recommendations</div>
+    <ul class="rec-list">
+      {% for rec in analysis.recommendations %}
+      <li>{{ rec }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+</div>
+
+<!-- Feedback Popup -->
+<div class="feedback-overlay" id="feedbackOverlay">
+  <div class="feedback-box">
+    <div class="feedback-title">How helpful were these insights?</div>
+    <div class="feedback-sub">Your feedback helps us improve GroundPulse.</div>
+
+    <div class="star-row" id="starRow">
+      <span class="star" data-val="1">★</span>
+      <span class="star" data-val="2">★</span>
+      <span class="star" data-val="3">★</span>
+      <span class="star" data-val="4">★</span>
+      <span class="star" data-val="5">★</span>
+    </div>
+
+    <textarea class="feedback-textarea" id="feedbackText" placeholder="Anything else you'd like to share? (optional)"></textarea>
+
+    <div class="feedback-actions">
+      <button class="btn-submit-fb" onclick="submitFeedback()">Submit</button>
+      <button class="btn-skip-fb" onclick="closeFeedback()">Skip</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Star rating
+var selectedRating = 0;
+document.getElementById('starRow').addEventListener('click', function(e) {
+  if (e.target.classList.contains('star')) {
+    selectedRating = parseInt(e.target.getAttribute('data-val'));
+    document.querySelectorAll('.star').forEach(function(s) {
+      s.classList.toggle('active', parseInt(s.getAttribute('data-val')) <= selectedRating);
+    });
+  }
+});
+
+// Show popup when user tries to close/leave tab
+window.addEventListener('beforeunload', function(e) {
+  showFeedback();
+});
+
+function showFeedback() {
+  document.getElementById('feedbackOverlay').classList.add('show');
+}
+
+function closeFeedback() {
+  document.getElementById('feedbackOverlay').classList.remove('show');
+}
+
+function submitFeedback() {
+  // Feedback noted — no database needed, just close
+  closeFeedback();
+}
+</script>
+
+</body>
+</html>

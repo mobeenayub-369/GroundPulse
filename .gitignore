@@ -1,0 +1,5 @@
+.env
+ground_pulse_environment/
+__pycache__/
+*.pyc
+db.sqlite3
